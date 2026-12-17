@@ -19,12 +19,15 @@ jobs:
         with:
           gradle-version: 9.2.1
 
-      - run: gradle build --stacktrace
+      - run: |
+          cd "$(dirname "$(find . -name build.gradle | head -n 1)")"
+          gradle build --stacktrace
 
       - uses: actions/upload-artifact@v6
         with:
           name: cherry-cosmetics-jar
           path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+            **/build/libs/*.jar
+            !**/build/libs/*-sources.jar
           if-no-files-found: error
+          
