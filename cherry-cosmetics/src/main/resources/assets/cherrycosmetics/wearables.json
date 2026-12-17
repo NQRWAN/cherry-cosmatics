@@ -1,0 +1,29 @@
+{
+  "wearables": [
+    {
+      "id": "straw_hat",
+      "name": "Straw Hat",
+      "slot": "head"
+    },
+    {
+      "id": "sombrero",
+      "name": "Sombrero",
+      "slot": "head"
+    },
+    {
+      "id": "axolotl_hat",
+      "name": "Axolotl Hat",
+      "slot": "head"
+    },
+    {
+      "id": "monocle",
+      "name": "Monocle",
+      "slot": "face"
+    },
+    {
+      "id": "glasses_3d",
+      "name": "3D Glasses",
+      "slot": "face"
+    }
+  ]
+}

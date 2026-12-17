@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.cherry.cosmetics.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "priority": 1100,
+  "client": ["AbstractClientPlayerEntityMixin"],
+  "injectors": { "defaultRequire": 0 }
+}

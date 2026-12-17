@@ -1,0 +1,60 @@
+{
+  "caps": [
+    {
+      "id": "crimson_court",
+      "name": "Crimson Court"
+    },
+    {
+      "id": "rose_quartz",
+      "name": "Rose Quartz"
+    },
+    {
+      "id": "violet_heart",
+      "name": "Violet Heart"
+    },
+    {
+      "id": "mojang_office",
+      "name": "Mojang Office"
+    },
+    {
+      "id": "zombie_villager",
+      "name": "Zombie Villager"
+    },
+    {
+      "id": "anniversary_15",
+      "name": "Anniversary 15"
+    },
+    {
+      "id": "amber_creeper",
+      "name": "Amber Creeper"
+    },
+    {
+      "id": "ember_creeper",
+      "name": "Ember Creeper"
+    },
+    {
+      "id": "iron_golem",
+      "name": "Iron Golem"
+    },
+    {
+      "id": "moonlight_trail",
+      "name": "Moonlight Trail"
+    },
+    {
+      "id": "witch",
+      "name": "Witch"
+    },
+    {
+      "id": "deep_spine",
+      "name": "Deep Spine"
+    },
+    {
+      "id": "mossveil",
+      "name": "Mossveil"
+    },
+    {
+      "id": "gilded_ember",
+      "name": "Gilded Ember"
+    }
+  ]
+}

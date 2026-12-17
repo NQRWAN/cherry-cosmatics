@@ -1,0 +1,11 @@
+SO BEKOMMST DU DIE FERTIGE MOD (Windows)
+
+1. Dieses ZIP komplett entpacken (Rechtsklick > Alle extrahieren).
+2. Im entpackten Ordner auf  BAUEN.bat  doppelklicken.
+   - Falls Windows warnt: "Weitere Informationen" > "Trotzdem ausfuehren".
+   - Das Skript installiert bei Bedarf Java 21 und laedt Gradle selbst. Das dauert beim ersten Mal ein paar Minuten.
+3. Am Ende oeffnet sich der Ordner FERTIG mit  cherry-cosmetics-1.0.0.jar.
+4. Diese Datei zusammen mit "Fabric API" (Version fuer 1.21.11) in deinen mods-Ordner legen.
+
+Kommt eine Fehlermeldung: Screenshot vom schwarzen Fenster schicken.
+Hinweis: Dieses Skript wurde noch nicht auf einem echten Windows-PC getestet.

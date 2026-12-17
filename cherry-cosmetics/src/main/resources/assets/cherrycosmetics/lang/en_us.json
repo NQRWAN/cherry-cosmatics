@@ -1,0 +1,16 @@
+{
+  "key.cherrycosmetics.open_menu": "Open Cosmetics Menu",
+  "key.category.cherrycosmetics.main": "Cherry Cosmetics",
+  "gui.cherrycosmetics.title": "Cherry",
+  "gui.cherrycosmetics.tab.caps": "Caps",
+  "gui.cherrycosmetics.designs": "%s designs",
+  "gui.cherrycosmetics.pair": "Cape + Elytra",
+  "gui.cherrycosmetics.equip": "Equip",
+  "gui.cherrycosmetics.unequip": "Unequip",
+  "gui.cherrycosmetics.equipped": "Equipped",
+  "gui.cherrycosmetics.status.none": "Nothing equipped",
+  "gui.cherrycosmetics.status.some": "Equipped: %s",
+  "gui.cherrycosmetics.tab.head": "Head",
+  "gui.cherrycosmetics.tab.face": "Face",
+  "gui.cherrycosmetics.item": "Cosmetic"
+}

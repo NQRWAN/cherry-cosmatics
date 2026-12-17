@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "cherrycosmetics",
+  "version": "${version}",
+  "name": "Cherry Cosmetics",
+  "description": "Client-side cape and matching elytra cosmetics with a pink cherry-blossom menu. Works on any server; only you see your designs.",
+  "authors": ["You"],
+  "license": "MIT",
+  "icon": "assets/cherrycosmetics/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.cherry.cosmetics.client.CherryCosmeticsClient"]
+  },
+  "mixins": ["cherrycosmetics.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
