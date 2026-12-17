@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(AbstractClientPlayerEntity.class)
 public abstract class AbstractClientPlayerEntityMixin {
-	@Inject(method = "getSkinTextures", at = @At("RETURN"), cancellable = true, require = 0)
+	@Inject(method = "getSkin", at = @At("RETURN"), cancellable = true, require = 0)
 	private void cherrycosmetics$override(CallbackInfoReturnable<SkinTextures> cir) {
 		AbstractClientPlayerEntity self = (AbstractClientPlayerEntity) (Object) this;
 		String selected = ClientCosmeticState.selectedForLocalPlayer(self.getUuid());
