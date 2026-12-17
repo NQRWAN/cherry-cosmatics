@@ -8,7 +8,7 @@ import dev.cherry.cosmetics.client.WearableRegistry;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
@@ -45,7 +45,7 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
 			matrices.push();
 			// COMPAT: if 'head' is not accessible, use getContextModel().getHead().
 			getContextModel().head.applyTransform(matrices);
-			queue.submitModelPart(part, matrices, RenderLayer.getEntityTranslucent(set.texture()), light, OverlayTexture.DEFAULT_UV, null);
+			queue.submitModelPart(part, matrices, RenderLayers.entityTranslucent(set.texture()), light, OverlayTexture.DEFAULT_UV, null);
 			matrices.pop();
 		}
 	}
