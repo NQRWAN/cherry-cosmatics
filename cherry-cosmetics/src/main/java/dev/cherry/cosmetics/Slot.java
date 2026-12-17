@@ -1,11 +1,11 @@
 package dev.cherry.cosmetics;
 
-/** The menu tabs / equip slots. Add a value here (plus a tab label in the lang files) to create a new category. */
+/** Independent cosmetic equip slots. Sakura is a menu filter, not an equip slot. */
 public enum Slot {
-	CAPS, HEAD, FACE;
+	CAPS, HEAD, FACE, BACK;
 
 	public String key() {
-		return name().toLowerCase();
+		return name().toLowerCase(java.util.Locale.ROOT);
 	}
 
 	public static Slot fromKey(String key) {

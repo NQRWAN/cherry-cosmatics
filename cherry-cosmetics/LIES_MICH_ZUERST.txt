@@ -1,11 +1,16 @@
-SO BEKOMMST DU DIE FERTIGE MOD (Windows)
+CHERRY COSMETICS — SAKURA EDITION 1.1.0
 
-1. Dieses ZIP komplett entpacken (Rechtsklick > Alle extrahieren).
-2. Im entpackten Ordner auf  BAUEN.bat  doppelklicken.
-   - Falls Windows warnt: "Weitere Informationen" > "Trotzdem ausfuehren".
-   - Das Skript installiert bei Bedarf Java 21 und laedt Gradle selbst. Das dauert beim ersten Mal ein paar Minuten.
-3. Am Ende oeffnet sich der Ordner FERTIG mit  cherry-cosmetics-1.0.0.jar.
-4. Diese Datei zusammen mit "Fabric API" (Version fuer 1.21.11) in deinen mods-Ordner legen.
+Empfohlen: GitHub Actions wie beim bisherigen Projekt verwenden.
+1. Das GitHub-Update entpacken und den enthaltenen Ordner cherry-cosmetics
+   in das bestehende Repository hochladen (nicht innerhalb des Projektordners).
+2. Commit changes bestaetigen und Actions oeffnen.
+3. Nachdem der neue Build erfolgreich war: Artifact cherry-cosmetics-jar
+   herunterladen und entpacken.
+4. Minecraft beenden, die bisherige 1.0.0-JAR aus dem Fabric-Mods-Ordner
+   verschieben und die neue 1.1.0-JAR hinzufuegen.
+5. Mit K das Menu oeffnen und mit F5 am eigenen Spieler testen.
 
-Kommt eine Fehlermeldung: Screenshot vom schwarzen Fenster schicken.
-Hinweis: Dieses Skript wurde noch nicht auf einem echten Windows-PC getestet.
+Alternative fuer Entwickler: mit einem vorhandenen JDK 21 und Gradle 9.2.1
+im Projektverzeichnis gradle build ausfuehren.
+BAUEN.bat ist ein vorhandenes Windows-Hilfsskript und wurde hier nicht ausgefuehrt.
+Weitere Informationen und Testliste: SAKURA_UPDATE.md.

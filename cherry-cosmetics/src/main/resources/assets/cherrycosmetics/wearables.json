@@ -2,28 +2,99 @@
   "wearables": [
     {
       "id": "straw_hat",
-      "name": "Straw Hat",
-      "slot": "head"
+      "name": "Golden Straw",
+      "slot": "head",
+      "sakura": true
     },
     {
       "id": "sombrero",
-      "name": "Sombrero",
-      "slot": "head"
+      "name": "Sunwoven Hat",
+      "slot": "head",
+      "sakura": true
     },
     {
-      "id": "axolotl_hat",
-      "name": "Axolotl Hat",
-      "slot": "head"
+      "id": "kasa_amber",
+      "name": "Amber Kasa",
+      "slot": "head",
+      "sakura": true
+    },
+    {
+      "id": "kasa_ivory",
+      "name": "Ivory Kasa",
+      "slot": "head",
+      "sakura": true
+    },
+    {
+      "id": "kasa_ink",
+      "name": "Ink Kasa",
+      "slot": "head",
+      "sakura": true
+    },
+    {
+      "id": "azure_ray",
+      "name": "Azure Ray",
+      "slot": "head",
+      "sakura": false
     },
     {
       "id": "monocle",
-      "name": "Monocle",
-      "slot": "face"
+      "name": "Royal Monocle",
+      "slot": "face",
+      "sakura": false
     },
     {
       "id": "glasses_3d",
-      "name": "3D Glasses",
-      "slot": "face"
+      "name": "Cinema Glasses",
+      "slot": "face",
+      "sakura": false
+    },
+    {
+      "id": "axolotl_hat",
+      "name": "Coral Axolotl",
+      "slot": "head",
+      "sakura": false
+    },
+    {
+      "id": "fox_hat",
+      "name": "Autumn Fox",
+      "slot": "head",
+      "sakura": true
+    },
+    {
+      "id": "kitsune_mask",
+      "name": "Kitsune Mask",
+      "slot": "face",
+      "sakura": true
+    },
+    {
+      "id": "sakura_pin",
+      "name": "Sakura Pin",
+      "slot": "head",
+      "sakura": true
+    },
+    {
+      "id": "oni_mask",
+      "name": "Ember Oni",
+      "slot": "face",
+      "sakura": true
+    },
+    {
+      "id": "bamboo_staff",
+      "name": "Bamboo Staff",
+      "slot": "back",
+      "sakura": true
+    },
+    {
+      "id": "sakura_fan",
+      "name": "Sakura Fan",
+      "slot": "back",
+      "sakura": true
+    },
+    {
+      "id": "paper_lantern",
+      "name": "Paper Lantern",
+      "slot": "back",
+      "sakura": true
     }
   ]
 }

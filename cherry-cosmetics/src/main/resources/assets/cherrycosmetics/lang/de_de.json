@@ -2,9 +2,9 @@
   "key.cherrycosmetics.open_menu": "Cosmetics-Menü öffnen",
   "key.category.cherrycosmetics.main": "Cherry Cosmetics",
   "gui.cherrycosmetics.title": "Cherry",
-  "gui.cherrycosmetics.tab.caps": "Caps",
+  "gui.cherrycosmetics.tab.caps": "Capes",
   "gui.cherrycosmetics.designs": "%s Designs",
-  "gui.cherrycosmetics.pair": "Cape + Elytra",
+  "gui.cherrycosmetics.pair": "Cape",
   "gui.cherrycosmetics.equip": "Ausrüsten",
   "gui.cherrycosmetics.unequip": "Ablegen",
   "gui.cherrycosmetics.equipped": "Ausgerüstet",
@@ -12,5 +12,8 @@
   "gui.cherrycosmetics.status.some": "Ausgerüstet: %s",
   "gui.cherrycosmetics.tab.head": "Kopf",
   "gui.cherrycosmetics.tab.face": "Gesicht",
-  "gui.cherrycosmetics.item": "Cosmetic"
+  "gui.cherrycosmetics.item": "3D Cosmetic",
+  "gui.cherrycosmetics.tab.back": "Rücken",
+  "gui.cherrycosmetics.tab.sakura": "Sakura",
+  "gui.cherrycosmetics.select_item": "Cosmetic auswählen"
 }

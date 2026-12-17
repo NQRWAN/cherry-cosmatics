@@ -17,20 +17,26 @@ import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
-/** Centered cosmetics window. Tabs: Caps (cape + elytra pairs), Head (hats), Face (glasses). */
+/** Centered Cherry window with Cape, Head, Face, Back and Sakura collection tabs. */
 public class CosmeticsScreen extends Screen {
 	private static final Identifier FLOWER = CherryCosmetics.id("textures/gui/flower.png");
 
 	private static final int C_BG = 0xF2150B1B, C_BORDER = 0x90FF8FC8, C_PINK = 0xFFFF5FAA, C_PINK_DARK = 0xFFB83C86;
 	private static final int C_TEXT = 0xFFFFF4FA, C_MUTED = 0xFFD9A0C8, C_TILE = 0xFF241330, C_TILE_HOVER = 0xFF331B44, C_WELL = 0xFF0E0714;
-	private static final int TILE_W = 82, TILE_H = 96, GAP = 8;
-	private static final Slot[] TABS = Slot.values();
+	private static final int TILE_W = 90, TILE_H = 103, GAP = 8;
+	private enum Tab {
+        CAPS(Slot.CAPS), HEAD(Slot.HEAD), FACE(Slot.FACE), BACK(Slot.BACK), SAKURA(null);
+        final Slot slot;
+        Tab(Slot slot) { this.slot = slot; }
+        String key() { return name().toLowerCase(java.util.Locale.ROOT); }
+    }
+    private static final Tab[] TABS = Tab.values();
 
-	/** One tile: either a cape+elytra pair or a wearable. */
+	/** One tile: either a cape or a wearable. */
 	private record Entry(String id, String name, CosmeticSet cape, WearableSet wear) {}
 
 	private final BlossomEffect blossoms = new BlossomEffect();
-	private Slot tab = Slot.CAPS;
+	private Tab tab = Tab.CAPS;
 	private List<Entry> items = List.of();
 	private String selected = "";
 	private int scrollRows = 0;
@@ -45,50 +51,49 @@ public class CosmeticsScreen extends Screen {
 		super(Text.translatable("gui.cherrycosmetics.title"));
 	}
 
-	private Text tabLabel(Slot s) {
+	private Text tabLabel(Tab s) {
 		return Text.translatable("gui.cherrycosmetics.tab." + s.key());
 	}
 
 	@Override
 	protected void init() {
-		ww = Math.min(5 * TILE_W + 4 * GAP + 32, width - 16);
-		wh = Math.min(300, height - 16);
+		ww = Math.min(5 * TILE_W + 4 * GAP + 36, width - 16);
+		wh = Math.min(350, height - 16);
 		wx = (width - ww) / 2;
 		wy = (height - wh) / 2;
 		gx = wx + 16;
-		gy = wy + 50;
-		gw = ww - 32;
-		gh = wh - 50 - 44;
+		gy = wy + 70;
+		gw = ww - 36;
+		gh = Math.max(1, wh - 70 - 44);
 		cols = Math.max(1, (gw + GAP) / (TILE_W + GAP));
 		rowsVisible = Math.max(1, (gh + GAP) / (TILE_H + GAP));
+		btnW = Math.min(100, Math.max(54, (ww - 40) / 3));
 		btnY = wy + wh - 30;
 		unequipX = wx + ww - 16 - btnW;
 		equipX = unequipX - 8 - btnW;
-		// tabs, right-aligned in the header
-		int total = 0;
-		for (int i = 0; i < TABS.length; i++) {
-			tabW[i] = textRenderer.getWidth(tabLabel(TABS[i])) + 20;
-			total += tabW[i] + (i > 0 ? 4 : 0);
-		}
-		int x = wx + ww - 16 - total;
-		tabY = wy + 12;
-		for (int i = 0; i < TABS.length; i++) {
-			tabX[i] = x;
-			x += tabW[i] + 4;
-		}
+        // A separate full-width tab row leaves the title readable with five categories.
+        int tabArea = ww - 28 - (TABS.length - 1) * 4;
+        int x = wx + 14;
+        tabY = wy + 39;
+        for (int i = 0; i < TABS.length; i++) {
+            tabW[i] = tabArea / TABS.length + (i < tabArea % TABS.length ? 1 : 0);
+            tabX[i] = x;
+            x += tabW[i] + 4;
+        }
 		loadTab(tab);
 	}
 
-	private void loadTab(Slot slot) {
-		tab = slot;
+	private void loadTab(Tab next) {
+		tab = next;
 		List<Entry> list = new ArrayList<>();
-		if (slot == Slot.CAPS) {
+		if (next == Tab.CAPS) {
 			for (CosmeticSet s : CosmeticRegistry.all()) list.add(new Entry(s.id(), s.name(), s, null));
 		} else {
-			for (WearableSet w : WearableRegistry.all()) if (w.slot() == slot) list.add(new Entry(w.id(), w.name(), null, w));
+			for (WearableSet w : WearableRegistry.all()) if (next == Tab.SAKURA ? w.sakura() : w.slot() == next.slot) list.add(new Entry(w.id(), w.name(), null, w));
 		}
 		items = list;
-		selected = ClientCosmeticState.get(slot);
+		selected = next.slot == null ? "" : ClientCosmeticState.get(next.slot);
+		if (findEntry(selected) == null) selected = "";
 		scrollRows = 0;
 		clampScroll();
 	}
@@ -139,10 +144,10 @@ public class CosmeticsScreen extends Screen {
 			boolean active = TABS[i] == tab;
 			boolean hover = mx >= tabX[i] && mx < tabX[i] + tabW[i] && my >= tabY && my < tabY + tabH;
 			Gfx.roundedFill(ctx, tabX[i], tabY, tabW[i], tabH, 6, active ? C_PINK : hover ? C_TILE_HOVER : C_TILE);
-			Text label = tabLabel(TABS[i]);
+			String label = textRenderer.trimToWidth(tabLabel(TABS[i]).getString(), Math.max(1, tabW[i] - 6));
 			ctx.drawTextWithShadow(textRenderer, label, tabX[i] + (tabW[i] - textRenderer.getWidth(label)) / 2, tabY + 6, active ? 0xFFFFFFFF : C_MUTED);
 		}
-		ctx.fill(wx + 14, wy + 42, wx + ww - 14, wy + 43, 0x33FF8FC8);
+		ctx.fill(wx + 14, wy + 64, wx + ww - 14, wy + 65, 0x33FF8FC8);
 
 		// grid (scrollable)
 		ctx.enableScissor(gx - 2, gy - 2, gx + gw + 2, gy + gh + 2);
@@ -158,20 +163,38 @@ public class CosmeticsScreen extends Screen {
 			}
 		}
 		ctx.disableScissor();
+        if (totalRows() > rowsVisible) {
+            int sx = wx + ww - 12;
+            int thumb = Math.max(10, gh * rowsVisible / totalRows());
+            int top = gy + (gh - thumb) * scrollRows / (totalRows() - rowsVisible);
+            Gfx.roundedFill(ctx, sx, gy, 3, gh, 1, C_TILE);
+            Gfx.roundedFill(ctx, sx, top, 3, thumb, 1, C_PINK);
+        }
 
 		// footer: status + buttons
 		ctx.fill(wx + 14, wy + wh - 40, wx + ww - 14, wy + wh - 39, 0x33FF8FC8);
-		String eq = ClientCosmeticState.get(tab);
-		Entry equipped = findEntry(eq);
-		Text status = equipped == null
-			? Text.translatable("gui.cherrycosmetics.status.none")
-			: Text.translatable("gui.cherrycosmetics.status.some", equipped.name());
-		ctx.drawTextWithShadow(textRenderer, status, wx + 16, btnY + 6, C_MUTED);
-		boolean canEquip = !selected.isEmpty() && !selected.equals(eq);
-		boolean canUnequip = !eq.isEmpty();
+        Entry chosen = findEntry(selected);
+        Slot activeSlot = tab.slot != null ? tab.slot : chosen == null ? null : entrySlot(chosen);
+        String eq = activeSlot == null ? "" : ClientCosmeticState.get(activeSlot);
+        Entry equipped = findEntry(eq);
+        Text status = equipped == null
+            ? Text.translatable(tab == Tab.SAKURA && chosen == null ? "gui.cherrycosmetics.select_item" : "gui.cherrycosmetics.status.none")
+            : Text.translatable("gui.cherrycosmetics.status.some", equipped.name());
+        String statusText = textRenderer.trimToWidth(status.getString(), Math.max(1, equipX - wx - 22));
+        ctx.drawTextWithShadow(textRenderer, statusText, wx + 16, btnY + 6, C_MUTED);
+        boolean canEquip = chosen != null && !isEquipped(chosen);
+        boolean canUnequip = activeSlot != null && !eq.isEmpty() && (tab != Tab.SAKURA || chosen != null && isEquipped(chosen));
 		drawButton(ctx, equipX, btnY, Text.translatable("gui.cherrycosmetics.equip"), true, canEquip, mx, my);
 		drawButton(ctx, unequipX, btnY, Text.translatable("gui.cherrycosmetics.unequip"), false, canUnequip, mx, my);
 	}
+
+    private Slot entrySlot(Entry entry) {
+        return entry.cape() != null ? Slot.CAPS : entry.wear().slot();
+    }
+
+    private boolean isEquipped(Entry entry) {
+        return entry.id().equals(ClientCosmeticState.get(entrySlot(entry)));
+    }
 
 	private Entry findEntry(String id) {
 		if (id.isEmpty()) return null;
@@ -181,21 +204,20 @@ public class CosmeticsScreen extends Screen {
 
 	private void drawTile(DrawContext ctx, Entry e, int x, int y, boolean hover) {
 		boolean sel = e.id().equals(selected);
-		boolean eq = e.id().equals(ClientCosmeticState.get(tab));
+		boolean eq = isEquipped(e);
 		if (sel) Gfx.roundedFill(ctx, x - 1, y - 1, TILE_W + 2, TILE_H + 2, 7, C_PINK);
 		Gfx.roundedFill(ctx, x, y, TILE_W, TILE_H, 6, hover ? C_TILE_HOVER : C_TILE);
-		Gfx.roundedFill(ctx, x + 4, y + 4, TILE_W - 8, 62, 4, C_WELL);
+		Gfx.roundedFill(ctx, x + 4, y + 4, TILE_W - 8, 71, 4, C_WELL);
 		if (e.cape() != null) {
-			// cape: the 10x16 outer face of the 64x32 texture, drawn 3x; elytra: pre-rendered preview of the matching wings
-			Gfx.tex(ctx, e.cape().capeTexture(), x + 9, y + 11, 30, 48, 1, 1, 10, 16, 64, 32);
-			Gfx.tex(ctx, e.cape().previewTexture(), x + 36, y + 22, 42, 24, 0, 0, 96, 56, 96, 56);
+			// Cape only: wings keep their original Minecraft texture.
+            Gfx.tex(ctx, e.cape().capeTexture(), x + (TILE_W - 40) / 2, y + 7, 40, 64, 1, 1, 10, 16, 64, 32);
 		} else {
-			Gfx.tex(ctx, e.wear().previewTexture(), x + (TILE_W - 58) / 2, y + 5, 58, 58, 0, 0, 96, 96, 96, 96);
+			Gfx.tex(ctx, e.wear().previewTexture(), x + (TILE_W - 70) / 2, y + 4, 70, 70, 0, 0, 128, 128, 128, 128);
 		}
-		ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(e.name(), TILE_W - 10), x + 6, y + 70, C_TEXT);
+		ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(e.name(), TILE_W - 10), x + 6, y + 79, C_TEXT);
 		Text sub = eq ? Text.translatable("gui.cherrycosmetics.equipped")
 			: Text.translatable(e.cape() != null ? "gui.cherrycosmetics.pair" : "gui.cherrycosmetics.item");
-		ctx.drawTextWithShadow(textRenderer, sub, x + 6, y + 83, eq ? C_PINK : C_MUTED);
+		ctx.drawTextWithShadow(textRenderer, sub, x + 6, y + 92, eq ? C_PINK : C_MUTED);
 	}
 
 	private void drawButton(DrawContext ctx, int x, int y, Text label, boolean primary, boolean enabled, int mx, int my) {
@@ -203,7 +225,8 @@ public class CosmeticsScreen extends Screen {
 		int bg = !enabled ? 0xFF2A1A33 : primary ? (hover ? C_PINK : C_PINK_DARK) : (hover ? C_TILE_HOVER : C_TILE);
 		Gfx.roundedFill(ctx, x, y, btnW, btnH, 5, bg);
 		int fg = enabled ? 0xFFFFFFFF : 0xFF7A6288;
-		ctx.drawTextWithShadow(textRenderer, label, x + (btnW - textRenderer.getWidth(label)) / 2, y + 6, fg);
+		String visible = textRenderer.trimToWidth(label.getString(), Math.max(1, btnW - 8));
+		ctx.drawTextWithShadow(textRenderer, visible, x + (btnW - textRenderer.getWidth(visible)) / 2, y + 6, fg);
 	}
 
 	// ---------------------------------------------------------------- input
@@ -212,7 +235,8 @@ public class CosmeticsScreen extends Screen {
 	public boolean mouseClicked(Click click, boolean doubled) {
 		if (click.button() == 0) {
 			double mx = click.x(), my = click.y();
-			String eq = ClientCosmeticState.get(tab);
+			Entry chosen = findEntry(selected);
+			Slot activeSlot = tab.slot != null ? tab.slot : chosen == null ? null : entrySlot(chosen);
 			for (int i = 0; i < TABS.length; i++) {
 				if (mx >= tabX[i] && mx < tabX[i] + tabW[i] && my >= tabY && my < tabY + tabH) {
 					if (TABS[i] != tab) loadTab(TABS[i]);
@@ -220,12 +244,12 @@ public class CosmeticsScreen extends Screen {
 				}
 			}
 			if (my >= btnY && my < btnY + btnH) {
-				if (mx >= equipX && mx < equipX + btnW && !selected.isEmpty() && !selected.equals(eq)) {
-					ClientCosmeticState.set(tab, selected);
+				if (mx >= equipX && mx < equipX + btnW && chosen != null && !isEquipped(chosen)) {
+					ClientCosmeticState.set(entrySlot(chosen), selected);
 					return true;
 				}
-				if (mx >= unequipX && mx < unequipX + btnW && !eq.isEmpty()) {
-					ClientCosmeticState.set(tab, "");
+				if (mx >= unequipX && mx < unequipX + btnW && activeSlot != null && !ClientCosmeticState.get(activeSlot).isEmpty() && (tab != Tab.SAKURA || chosen != null && isEquipped(chosen))) {
+					ClientCosmeticState.set(activeSlot, "");
 					return true;
 				}
 			}
@@ -238,7 +262,7 @@ public class CosmeticsScreen extends Screen {
 						int x = left + c * (TILE_W + GAP), y = gy + r * (TILE_H + GAP);
 						if (mx >= x && mx < x + TILE_W && my >= y && my < y + TILE_H) {
 							selected = items.get(idx).id();
-							if (doubled && !selected.equals(eq)) ClientCosmeticState.set(tab, selected); // double click = equip
+							if (doubled && !isEquipped(items.get(idx))) ClientCosmeticState.set(entrySlot(items.get(idx)), selected); // double click = equip
 							return true;
 						}
 					}

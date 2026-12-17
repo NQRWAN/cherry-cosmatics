@@ -50,6 +50,19 @@ public final class WearableModels {
 		FAILED.clear();
 	}
 
+    /** Optional local pivot and Euler angles (degrees) for individual cuboids. */
+    private static ModelTransform transform(JsonObject o) {
+        if (!o.has("pivot") && !o.has("rotation")) return ModelTransform.NONE;
+        JsonArray p = o.getAsJsonArray("pivot"), r = o.getAsJsonArray("rotation");
+        return ModelTransform.of(component(p, 0), component(p, 1), component(p, 2),
+            (float) Math.toRadians(component(r, 0)), (float) Math.toRadians(component(r, 1)),
+            (float) Math.toRadians(component(r, 2)));
+    }
+
+    private static float component(JsonArray values, int index) {
+        return values == null ? 0f : values.get(index).getAsFloat();
+    }
+
 	private static ModelPart build(WearableSet set) throws Exception {
 		Optional<Resource> res = MinecraftClient.getInstance().getResourceManager().getResource(set.spec());
 		if (res.isEmpty()) throw new IllegalStateException("missing " + set.spec());
@@ -67,7 +80,7 @@ public final class WearableModels {
 					ModelPartBuilder.create().uv(uv.get(0).getAsInt(), uv.get(1).getAsInt()).cuboid(
 						from.get(0).getAsFloat(), from.get(1).getAsFloat(), from.get(2).getAsFloat(),
 						size.get(0).getAsFloat(), size.get(1).getAsFloat(), size.get(2).getAsFloat(), new Dilation(dil)),
-					ModelTransform.NONE);
+					transform(o));
 			}
 			return TexturedModelData.of(data, ts.get(0).getAsInt(), ts.get(1).getAsInt()).createModel();
 		}

@@ -61,7 +61,7 @@ public class CherryCosmeticsClient implements ClientModInitializer {
 		SkinTextures skin = client.player.getSkin();
 		if (skin.cape() == null || !set.capeTexture().equals(skin.cape().texturePath())) {
 			warned = true;
-			System.err.println("[cherrycosmetics] Selected cosmetic '" + sel + "' is not applied. Another mod probably overrides the cape after this mod, or the skin hook no longer matches this Minecraft version.");
+			System.err.println("[cherrycosmetics] Selected cosmetic '" + sel + "' is missing from the skin getter. The render-state hook may still apply it; check the cape in third person.");
 		}
 	}
 }

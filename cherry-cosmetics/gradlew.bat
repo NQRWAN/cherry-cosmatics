@@ -7,7 +7,7 @@ rem  Aufruf:  gradlew.bat build      (ohne Angabe wird "build" genutzt)
 rem ============================================================
 setlocal EnableExtensions
 cd /d "%~dp0"
-set "GRADLE_VER=9.2.0"
+set "GRADLE_VER=9.2.1"
 set "DIST=%~dp0.gradle-dist"
 set "GRADLE_BAT=%DIST%\gradle-%GRADLE_VER%\bin\gradle.bat"
 
@@ -29,7 +29,7 @@ if not exist "%GRADLE_BAT%" (
   echo.
   echo Lade Gradle %GRADLE_VER% herunter ^(einmalig, ca. 130 MB^) ...
   if not exist "%DIST%" mkdir "%DIST%"
-  powershell -NoProfile -ExecutionPolicy Bypass -Command "$ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri 'https://services.gradle.org/distributions/gradle-%GRADLE_VER%-bin.zip' -OutFile '%DIST%\gradle.zip'; Expand-Archive -Force -Path '%DIST%\gradle.zip' -DestinationPath '%DIST%'"
+  powershell -NoProfile -Command "$ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri 'https://services.gradle.org/distributions/gradle-%GRADLE_VER%-bin.zip' -OutFile '%DIST%\gradle.zip'; Expand-Archive -Force -Path '%DIST%\gradle.zip' -DestinationPath '%DIST%'"
 )
 if not exist "%GRADLE_BAT%" (
   echo.

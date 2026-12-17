@@ -4,6 +4,6 @@
   "package": "dev.cherry.cosmetics.mixin",
   "compatibilityLevel": "JAVA_21",
   "priority": 1100,
-  "client": ["AbstractClientPlayerEntityMixin"],
+  "client": ["AbstractClientPlayerEntityMixin", "PlayerEntityRendererMixin"],
   "injectors": { "defaultRequire": 0 }
 }

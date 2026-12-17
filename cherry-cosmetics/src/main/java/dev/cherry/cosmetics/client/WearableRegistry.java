@@ -46,7 +46,7 @@ public final class WearableRegistry {
 				Slot slot = Slot.fromKey(o.get("slot").getAsString());
 				if (slot == null || slot == Slot.CAPS) continue;
 				String id = o.get("id").getAsString();
-				map.put(id, new WearableSet(id, o.has("name") ? o.get("name").getAsString() : id, slot));
+				map.put(id, new WearableSet(id, o.has("name") ? o.get("name").getAsString() : id, slot, o.has("sakura") && o.get("sakura").getAsBoolean()));
 			}
 		} catch (Exception e) {
 			System.err.println("[cherrycosmetics] could not read wearables.json: " + e);

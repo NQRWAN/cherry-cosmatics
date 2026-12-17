@@ -3,7 +3,7 @@
   "id": "cherrycosmetics",
   "version": "${version}",
   "name": "Cherry Cosmetics",
-  "description": "Client-side cape and matching elytra cosmetics with a pink cherry-blossom menu. Works on any server; only you see your designs.",
+  "description": "Client-side capes, detailed head, face and back cosmetics, and a Sakura collection. Only the local player sees these designs.",
   "authors": ["You"],
   "license": "MIT",
   "icon": "assets/cherrycosmetics/icon.png",

@@ -30,6 +30,7 @@ public final class ClientCosmeticState {
 						if (o.has("selected")) SELECTED.put(Slot.CAPS, o.get("selected").getAsString());
 						if (o.has("head")) SELECTED.put(Slot.HEAD, o.get("head").getAsString());
 						if (o.has("face")) SELECTED.put(Slot.FACE, o.get("face").getAsString());
+						if (o.has("back")) SELECTED.put(Slot.BACK, o.get("back").getAsString());
 					}
 				}
 			}
@@ -44,6 +45,7 @@ public final class ClientCosmeticState {
 			o.addProperty("selected", get(Slot.CAPS));
 			o.addProperty("head", get(Slot.HEAD));
 			o.addProperty("face", get(Slot.FACE));
+			o.addProperty("back", get(Slot.BACK));
 			GSON.toJson(o, w);
 		} catch (Exception e) {
 			System.err.println("[cherrycosmetics] could not save config: " + e);

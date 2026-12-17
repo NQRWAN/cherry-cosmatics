@@ -17,12 +17,12 @@ import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 
 /**
- * Draws the equipped head/face cosmetics on the LOCAL player only (compared by entity id), attached to the head bone,
+ * Draws the equipped head/face/back cosmetics on the LOCAL player only (compared by entity id), attached to the head or body bone,
  * so they follow head rotation, sneaking and the gliding pose. Other players are never touched.
  * Added as an additional feature layer, no vanilla rendering code is replaced.
  */
 public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
-	private static final Slot[] ORDER = {Slot.HEAD, Slot.FACE};
+	private static final Slot[] ORDER = {Slot.BACK, Slot.HEAD, Slot.FACE};
 
 	public CosmeticFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context) {
 		super(context);
@@ -43,8 +43,9 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
 			if (part == null) continue;
 
 			matrices.push();
-			// COMPAT: if 'head' is not accessible, use getContextModel().getHead().
-			getContextModel().head.applyTransform(matrices);
+			// Back uses the torso bone; head and face track the head bone.
+			if (slot == Slot.BACK) getContextModel().body.applyTransform(matrices);
+			else getContextModel().head.applyTransform(matrices);
 			queue.submitModelPart(part, matrices, RenderLayers.entityTranslucent(set.texture()), light, OverlayTexture.DEFAULT_UV, null);
 			matrices.pop();
 		}
