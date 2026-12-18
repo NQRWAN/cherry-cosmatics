@@ -4,6 +4,7 @@ import dev.cherry.cosmetics.CosmeticSet;
 import dev.cherry.cosmetics.client.ClientCosmeticState;
 import dev.cherry.cosmetics.client.CosmeticRegistry;
 import dev.cherry.cosmetics.client.SkinOverride;
+import dev.cherry.cosmetics.client.render.VanillaElytraCosmetic;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
@@ -23,5 +24,9 @@ public abstract class PlayerEntityRendererMixin {
         if (client.player == null || state.id != client.player.getId() || state.skinTextures == null) return;
         CosmeticSet set = CosmeticRegistry.get(ClientCosmeticState.local());
         if (set != null) state.skinTextures = SkinOverride.apply(state.skinTextures, set);
+        if (VanillaElytraCosmetic.selected()) {
+            state.capeVisible = false;
+            state.skinTextures = SkinOverride.vanillaElytra(state.skinTextures);
+        }
     }
 }

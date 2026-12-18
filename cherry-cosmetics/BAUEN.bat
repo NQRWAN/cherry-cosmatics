@@ -16,11 +16,11 @@ if errorlevel 1 (
   exit /b 1
 )
 if not exist FERTIG mkdir FERTIG
-copy /Y "build\libs\cherry-cosmetics-1.1.0.jar" "FERTIG\" >nul
+copy /Y "build\libs\cherry-cosmetics-1.4.0.jar" "FERTIG\" >nul
 echo.
 echo ============================================
 echo  FERTIG! Die Mod liegt im Ordner FERTIG:
-echo  cherry-cosmetics-1.1.0.jar
+echo  cherry-cosmetics-1.4.0.jar
 echo ============================================
 explorer FERTIG
 pause

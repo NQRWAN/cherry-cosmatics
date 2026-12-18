@@ -15,5 +15,8 @@
   "gui.cherrycosmetics.item": "3D Cosmetic",
   "gui.cherrycosmetics.tab.back": "Rücken",
   "gui.cherrycosmetics.tab.sakura": "Sakura",
-  "gui.cherrycosmetics.select_item": "Cosmetic auswählen"
+  "gui.cherrycosmetics.select_item": "Cosmetic auswählen",
+  "gui.cherrycosmetics.height": "Höhe",
+  "gui.cherrycosmetics.reset_height": "0 / Reset",
+  "gui.cherrycosmetics.visual_only": "Nur Optik"
 }

@@ -15,5 +15,8 @@
   "gui.cherrycosmetics.item": "3D Cosmetic",
   "gui.cherrycosmetics.tab.back": "Back",
   "gui.cherrycosmetics.tab.sakura": "Sakura",
-  "gui.cherrycosmetics.select_item": "Select a cosmetic"
+  "gui.cherrycosmetics.select_item": "Select a cosmetic",
+  "gui.cherrycosmetics.height": "Height",
+  "gui.cherrycosmetics.reset_height": "Reset",
+  "gui.cherrycosmetics.visual_only": "Visual only"
 }

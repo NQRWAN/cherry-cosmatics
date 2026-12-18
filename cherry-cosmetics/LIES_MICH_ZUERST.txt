@@ -1,4 +1,4 @@
-CHERRY COSMETICS — SAKURA EDITION 1.1.0
+CHERRY COSMETICS — SAKURA EDITION 1.4.0
 
 Empfohlen: GitHub Actions wie beim bisherigen Projekt verwenden.
 1. Das GitHub-Update entpacken und den enthaltenen Ordner cherry-cosmetics
@@ -6,11 +6,11 @@ Empfohlen: GitHub Actions wie beim bisherigen Projekt verwenden.
 2. Commit changes bestaetigen und Actions oeffnen.
 3. Nachdem der neue Build erfolgreich war: Artifact cherry-cosmetics-jar
    herunterladen und entpacken.
-4. Minecraft beenden, die bisherige 1.0.0-JAR aus dem Fabric-Mods-Ordner
-   verschieben und die neue 1.1.0-JAR hinzufuegen.
+4. Minecraft beenden, die bisherige Cherry-JAR aus dem Fabric-Mods-Ordner
+   verschieben und die neue 1.4.0-JAR hinzufuegen.
 5. Mit K das Menu oeffnen und mit F5 am eigenen Spieler testen.
 
 Alternative fuer Entwickler: mit einem vorhandenen JDK 21 und Gradle 9.2.1
 im Projektverzeichnis gradle build ausfuehren.
 BAUEN.bat ist ein vorhandenes Windows-Hilfsskript und wurde hier nicht ausgefuehrt.
-Weitere Informationen und Testliste: SAKURA_UPDATE.md.
+Weitere Informationen und Testliste: ARTISAN_UPDATE.md.

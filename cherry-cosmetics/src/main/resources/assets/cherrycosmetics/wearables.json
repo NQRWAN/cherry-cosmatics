@@ -31,6 +31,18 @@
       "sakura": true
     },
     {
+      "id": "kasa_sakura",
+      "name": "Sakura Kasa",
+      "slot": "head",
+      "sakura": true
+    },
+    {
+      "id": "moon_kabuto",
+      "name": "Moon Kabuto",
+      "slot": "head",
+      "sakura": true
+    },
+    {
       "id": "azure_ray",
       "name": "Azure Ray",
       "slot": "head",
@@ -77,6 +89,12 @@
       "name": "Ember Oni",
       "slot": "face",
       "sakura": true
+    },
+    {
+      "id": "vanilla_elytra",
+      "name": "Vanilla Elytra",
+      "slot": "back",
+      "sakura": false
     },
     {
       "id": "bamboo_staff",

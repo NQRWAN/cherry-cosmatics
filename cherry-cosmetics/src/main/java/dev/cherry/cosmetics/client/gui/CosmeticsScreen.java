@@ -8,6 +8,9 @@ import dev.cherry.cosmetics.client.CherryCosmeticsClient;
 import dev.cherry.cosmetics.client.ClientCosmeticState;
 import dev.cherry.cosmetics.client.CosmeticRegistry;
 import dev.cherry.cosmetics.client.WearableRegistry;
+import dev.cherry.cosmetics.client.render.VanillaElytraCosmetic;
+import net.minecraft.item.Items;
+import net.minecraft.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Click;
@@ -19,7 +22,8 @@ import net.minecraft.util.Identifier;
 
 /** Centered Cherry window with Cape, Head, Face, Back and Sakura collection tabs. */
 public class CosmeticsScreen extends Screen {
-	private static final Identifier FLOWER = CherryCosmetics.id("textures/gui/flower.png");
+	private static final ItemStack VANILLA_ELYTRA_ICON = new ItemStack(Items.ELYTRA);
+    private static final Identifier FLOWER = CherryCosmetics.id("textures/gui/flower.png");
 
 	private static final int C_BG = 0xF2150B1B, C_BORDER = 0x90FF8FC8, C_PINK = 0xFFFF5FAA, C_PINK_DARK = 0xFFB83C86;
 	private static final int C_TEXT = 0xFFFFF4FA, C_MUTED = 0xFFD9A0C8, C_TILE = 0xFF241330, C_TILE_HOVER = 0xFF331B44, C_WELL = 0xFF0E0714;
@@ -46,6 +50,9 @@ public class CosmeticsScreen extends Screen {
 	private int btnW = 100, btnH = 20, equipX, unequipX, btnY;
 	private final int[] tabX = new int[TABS.length], tabW = new int[TABS.length];
 	private int tabY, tabH = 20;
+    private int tileH = TILE_H;
+    private int heightX, heightY, heightW, resetX, resetW;
+    private boolean heightDragging;
 
 	public CosmeticsScreen() {
 		super(Text.translatable("gui.cherrycosmetics.title"));
@@ -66,7 +73,8 @@ public class CosmeticsScreen extends Screen {
 		gw = ww - 36;
 		gh = Math.max(1, wh - 70 - 44);
 		cols = Math.max(1, (gw + GAP) / (TILE_W + GAP));
-		rowsVisible = Math.max(1, (gh + GAP) / (TILE_H + GAP));
+		tileH = Math.max(55, Math.min(TILE_H, gh));
+        rowsVisible = Math.max(1, (gh + GAP) / (tileH + GAP));
 		btnW = Math.min(100, Math.max(54, (ww - 40) / 3));
 		btnY = wy + wh - 30;
 		unequipX = wx + ww - 16 - btnW;
@@ -84,7 +92,9 @@ public class CosmeticsScreen extends Screen {
 	}
 
 	private void loadTab(Tab next) {
-		tab = next;
+        tab = next;
+        heightDragging = false;
+        layoutHeightControls();
 		List<Entry> list = new ArrayList<>();
 		if (next == Tab.CAPS) {
 			for (CosmeticSet s : CosmeticRegistry.all()) list.add(new Entry(s.id(), s.name(), s, null));
@@ -98,7 +108,55 @@ public class CosmeticsScreen extends Screen {
 		clampScroll();
 	}
 
-	private int totalRows() {
+	private boolean showsHeight() { return tab == Tab.HEAD || tab == Tab.SAKURA; }
+
+    private Entry heightEntry() {
+        Entry e = findEntry(selected);
+        return e != null && e.wear() != null && e.wear().slot() == Slot.HEAD ? e : null;
+    }
+
+    private void layoutHeightControls() {
+        gh = Math.max(1, wh - 70 - 44 - (showsHeight() ? 28 : 0));
+        tileH = Math.max(55, Math.min(TILE_H, gh));
+        rowsVisible = Math.max(1, (gh + GAP) / (tileH + GAP));
+        heightY = btnY - 37;
+        resetW = Math.min(54, Math.max(35, ww / 7));
+        resetX = wx + ww - 16 - resetW;
+        heightX = wx + 16 + Math.min(102, ww / 3);
+        heightW = Math.max(10, resetX - heightX - 10);
+    }
+
+    private void applyHeight(double mouseX) {
+        Entry e = heightEntry();
+        if (e == null) return;
+        double fraction = Math.max(0, Math.min(1, (mouseX - heightX) / heightW));
+        int max = ClientCosmeticState.MAX_HEIGHT_STEPS;
+        ClientCosmeticState.setHeight(e.id(), (int) Math.round((fraction * 2 - 1) * max));
+    }
+
+    private void drawHeight(DrawContext ctx, int mx, int my) {
+        if (!showsHeight()) return;
+        Entry e = heightEntry();
+        boolean enabled = e != null;
+        int value = enabled ? ClientCosmeticState.height(e.id()) : 0;
+        String label = Text.translatable("gui.cherrycosmetics.height").getString();
+        String number = String.format(java.util.Locale.ROOT, "%+.2f", value / 4f);
+        String line = textRenderer.trimToWidth(enabled ? label + ": " + number : label, heightX - wx - 22);
+        ctx.drawTextWithShadow(textRenderer, line, wx + 16, heightY + 6, enabled ? C_TEXT : C_MUTED);
+        Gfx.roundedFill(ctx, heightX, heightY + 8, heightW, 5, 2, C_TILE_HOVER);
+        int middle = heightX + heightW / 2;
+        ctx.fill(middle, heightY + 5, middle + 1, heightY + 16, C_MUTED);
+        int thumb = heightX + (int) Math.round((value + ClientCosmeticState.MAX_HEIGHT_STEPS) * heightW / (2.0 * ClientCosmeticState.MAX_HEIGHT_STEPS));
+        int left = Math.min(middle, thumb), right = Math.max(middle, thumb);
+        if (right > left) Gfx.roundedFill(ctx, left, heightY + 8, right-left, 5, 2, enabled ? C_PINK : C_TILE);
+        Gfx.roundedFill(ctx, thumb - 3, heightY + 4, 7, 13, 3, enabled ? C_PINK : C_MUTED);
+        boolean hover = enabled && mx >= resetX && mx < resetX + resetW && my >= heightY && my < heightY + 20;
+        Gfx.roundedFill(ctx, resetX, heightY, resetW, 20, 5, hover ? C_TILE_HOVER : C_TILE);
+        String reset = textRenderer.trimToWidth(Text.translatable("gui.cherrycosmetics.reset_height").getString(), resetW-6);
+        ctx.drawTextWithShadow(textRenderer, reset, resetX+(resetW-textRenderer.getWidth(reset))/2, heightY+6, enabled ? C_TEXT : C_MUTED);
+    }
+
+    private int totalRows() {
 		return (items.size() + cols - 1) / cols;
 	}
 
@@ -157,8 +215,8 @@ public class CosmeticsScreen extends Screen {
 				int idx = (scrollRows + r) * cols + c;
 				if (idx >= items.size()) break;
 				int x = left + c * (TILE_W + GAP);
-				int y = gy + r * (TILE_H + GAP);
-				boolean hover = mx >= x && mx < x + TILE_W && my >= y && my < y + TILE_H && my >= gy && my < gy + gh;
+				int y = gy + r * (tileH + GAP);
+				boolean hover = mx >= x && mx < x + TILE_W && my >= y && my < y + tileH && my >= gy && my < gy + gh;
 				drawTile(ctx, items.get(idx), x, y, hover);
 			}
 		}
@@ -170,6 +228,8 @@ public class CosmeticsScreen extends Screen {
             Gfx.roundedFill(ctx, sx, gy, 3, gh, 1, C_TILE);
             Gfx.roundedFill(ctx, sx, top, 3, thumb, 1, C_PINK);
         }
+
+		drawHeight(ctx, mx, my);
 
 		// footer: status + buttons
 		ctx.fill(wx + 14, wy + wh - 40, wx + ww - 14, wy + wh - 39, 0x33FF8FC8);
@@ -205,19 +265,30 @@ public class CosmeticsScreen extends Screen {
 	private void drawTile(DrawContext ctx, Entry e, int x, int y, boolean hover) {
 		boolean sel = e.id().equals(selected);
 		boolean eq = isEquipped(e);
-		if (sel) Gfx.roundedFill(ctx, x - 1, y - 1, TILE_W + 2, TILE_H + 2, 7, C_PINK);
-		Gfx.roundedFill(ctx, x, y, TILE_W, TILE_H, 6, hover ? C_TILE_HOVER : C_TILE);
-		Gfx.roundedFill(ctx, x + 4, y + 4, TILE_W - 8, 71, 4, C_WELL);
+		if (sel) Gfx.roundedFill(ctx, x - 1, y - 1, TILE_W + 2, tileH + 2, 7, C_PINK);
+		Gfx.roundedFill(ctx, x, y, TILE_W, tileH, 6, hover ? C_TILE_HOVER : C_TILE);
+		int preview = Math.max(18, Math.min(70, tileH - 33));
+        Gfx.roundedFill(ctx, x + 4, y + 4, TILE_W - 8, preview + 1, 4, C_WELL);
 		if (e.cape() != null) {
 			// Cape only: wings keep their original Minecraft texture.
-            Gfx.tex(ctx, e.cape().capeTexture(), x + (TILE_W - 40) / 2, y + 7, 40, 64, 1, 1, 10, 16, 64, 32);
-		} else {
-			Gfx.tex(ctx, e.wear().previewTexture(), x + (TILE_W - 70) / 2, y + 4, 70, 70, 0, 0, 128, 128, 128, 128);
+            int capH = Math.max(12, Math.min(64, preview - 5)), capW = Math.round(capH * 10 / 16f);
+            Gfx.tex(ctx, e.cape().capeTexture(), x + (TILE_W - capW) / 2, y + 6, capW, capH, 1, 1, 10, 16, 64, 32);
+		} else if (VanillaElytraCosmetic.ID.equals(e.id())) {
+            // Draw the actual game item icon at runtime; no copied texture included.
+            var matrices = ctx.getMatrices();
+            matrices.pushMatrix();
+            matrices.translate(x + TILE_W / 2f, y + 4 + preview / 2f);
+            float scale = Math.max(1f, (preview - 6) / 16f);
+            matrices.scale(scale, scale);
+            ctx.drawItemWithoutEntity(VANILLA_ELYTRA_ICON, -8, -8);
+            matrices.popMatrix();
+        } else {
+			Gfx.tex(ctx, e.wear().previewTexture(), x + (TILE_W - preview) / 2, y + 4, preview, preview, 0, 0, 128, 128, 128, 128);
 		}
-		ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(e.name(), TILE_W - 10), x + 6, y + 79, C_TEXT);
+		ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(e.name(), TILE_W - 10), x + 6, y + preview + 9, C_TEXT);
 		Text sub = eq ? Text.translatable("gui.cherrycosmetics.equipped")
-			: Text.translatable(e.cape() != null ? "gui.cherrycosmetics.pair" : "gui.cherrycosmetics.item");
-		ctx.drawTextWithShadow(textRenderer, sub, x + 6, y + 92, eq ? C_PINK : C_MUTED);
+			: Text.translatable(e.cape() != null ? "gui.cherrycosmetics.pair" : VanillaElytraCosmetic.ID.equals(e.id()) ? "gui.cherrycosmetics.visual_only" : "gui.cherrycosmetics.item");
+		ctx.drawTextWithShadow(textRenderer, sub, x + 6, y + preview + 22, eq ? C_PINK : C_MUTED);
 	}
 
 	private void drawButton(DrawContext ctx, int x, int y, Text label, boolean primary, boolean enabled, int mx, int my) {
@@ -243,7 +314,19 @@ public class CosmeticsScreen extends Screen {
 					return true;
 				}
 			}
-			if (my >= btnY && my < btnY + btnH) {
+			if (showsHeight() && heightEntry() != null && my >= heightY && my < heightY + 20) {
+                if (mx >= resetX && mx < resetX + resetW) {
+                    ClientCosmeticState.setHeight(heightEntry().id(), 0);
+                    return true;
+                }
+                if (mx >= heightX - 4 && mx <= heightX + heightW + 4) {
+                    heightDragging = true;
+                    setDragging(true);
+                    applyHeight(mx);
+                    return true;
+                }
+            }
+            if (my >= btnY && my < btnY + btnH) {
 				if (mx >= equipX && mx < equipX + btnW && chosen != null && !isEquipped(chosen)) {
 					ClientCosmeticState.set(entrySlot(chosen), selected);
 					return true;
@@ -259,8 +342,8 @@ public class CosmeticsScreen extends Screen {
 					for (int c = 0; c < cols; c++) {
 						int idx = (scrollRows + r) * cols + c;
 						if (idx >= items.size()) break;
-						int x = left + c * (TILE_W + GAP), y = gy + r * (TILE_H + GAP);
-						if (mx >= x && mx < x + TILE_W && my >= y && my < y + TILE_H) {
+						int x = left + c * (TILE_W + GAP), y = gy + r * (tileH + GAP);
+						if (mx >= x && mx < x + TILE_W && my >= y && my < y + tileH) {
 							selected = items.get(idx).id();
 							if (doubled && !isEquipped(items.get(idx))) ClientCosmeticState.set(entrySlot(items.get(idx)), selected); // double click = equip
 							return true;
@@ -273,6 +356,25 @@ public class CosmeticsScreen extends Screen {
 	}
 
 	@Override
+    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
+        if (heightDragging && click.button() == 0) {
+            applyHeight(click.x());
+            return true;
+        }
+        return super.mouseDragged(click, offsetX, offsetY);
+    }
+
+    @Override
+    public boolean mouseReleased(Click click) {
+        if (heightDragging && click.button() == 0) {
+            heightDragging = false;
+            setDragging(false);
+            return true;
+        }
+        return super.mouseReleased(click);
+    }
+
+    @Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
 		scrollRows -= (int) Math.signum(vertical);
 		clampScroll();
